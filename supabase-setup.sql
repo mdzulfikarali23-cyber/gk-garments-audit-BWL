@@ -27,6 +27,23 @@ create table if not exists public.audit_reports (
   updated_at timestamptz not null default now()
 );
 
+-- Enforce the agreed machine ranges for each audit line (safe to re-run).
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'audit_reports_line_machine_check'
+      and conrelid = 'public.audit_reports'::regclass
+  ) then
+    alter table public.audit_reports
+      add constraint audit_reports_line_machine_check check (
+        (line_no = 1 and machine_no between 1 and 18) or
+        (line_no = 2 and machine_no between 19 and 36) or
+        (line_no = 3 and machine_no between 37 and 54)
+      );
+  end if;
+end $;
+
 create index if not exists audit_reports_created_at_idx on public.audit_reports(created_at desc);
 create index if not exists audit_reports_line_machine_idx on public.audit_reports(line_no,machine_no);
 create index if not exists audit_reports_status_idx on public.audit_reports(status);
