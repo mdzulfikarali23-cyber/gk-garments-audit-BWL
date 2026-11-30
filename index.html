@@ -48,6 +48,7 @@ footer{text-align:center;color:#718096;font-size:11px;padding:14px}
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const localDate=()=>{const d=new Date();const offset=d.getTimezoneOffset();return new Date(d.getTime()-offset*60000).toISOString().slice(0,10)};
 const cfg=window.BWL_SUPABASE_CONFIG||{};
 const supa=(window.supabase&&cfg.url&&cfg.anonKey&&!cfg.url.includes('YOUR_'))?window.supabase.createClient(cfg.url,cfg.anonKey):null;
 let currentUser=null,currentProfile=null,realtimeChannel=null;
@@ -132,8 +133,8 @@ $('line').addEventListener('change',()=>{
   }
   machineSelect.disabled=false;
 });
-$('date').value=new Date().toISOString().slice(0,10);
-$('auditForm').addEventListener('submit',async e=>{e.preventDefault();try{const item={date:$('date').value,shift:$('shift').value,line:$('line').value,machine:$('machine').value,machineBrand:machineBrandByNumber[Number($('machine').value)]||'',batch:$('batch').value,auditor:$('auditor').value,finding:$('finding').value,responsible:$('responsible').value,status:$('status').value,batchPhotos:await readFiles($('batchPhotos').files),findingPhotos:await readFiles($('findingPhotos').files),createdAt:new Date().toISOString()};await save(item);renderSummary();alert('রিপোর্ট সংরক্ষণ হয়েছে');e.target.reset();$('date').value=new Date().toISOString().slice(0,10);$('batchPreview').innerHTML='';$('findingPreview').innerHTML=''}catch(err){alert('সংরক্ষণ করা যায়নি: '+err.message)}});
+$('date').value=localDate();
+$('auditForm').addEventListener('submit',async e=>{e.preventDefault();try{const item={date:$('date').value,shift:$('shift').value,line:$('line').value,machine:$('machine').value,machineBrand:machineBrandByNumber[Number($('machine').value)]||'',batch:$('batch').value,auditor:$('auditor').value,finding:$('finding').value,responsible:$('responsible').value,status:$('status').value,batchPhotos:await readFiles($('batchPhotos').files),findingPhotos:await readFiles($('findingPhotos').files),createdAt:new Date().toISOString()};await save(item);renderSummary();alert('রিপোর্ট সংরক্ষণ হয়েছে');e.target.reset();$('date').value=localDate();$('batchPreview').innerHTML='';$('findingPreview').innerHTML=''}catch(err){alert('সংরক্ষণ করা যায়নি: '+err.message)}});
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('new').classList.toggle('hidden',b.dataset.tab!=='new');$('history').classList.toggle('hidden',b.dataset.tab!=='history');$('summary').classList.toggle('hidden',b.dataset.tab!=='summary');if(b.dataset.tab==='history')render();if(b.dataset.tab==='summary')renderSummary()});
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function images(arr,label){const list=arr||[];if(!list.length)return '';return '<div class="photo-group"><h4>'+esc(label)+' <span class="photo-count">('+list.length+'টি)</span></h4><div class="photo-grid">'+list.map((x,i)=>'<button type="button" onclick="viewPhoto('+JSON.stringify(x.data).replace(/</g,'\\u003c')+')" aria-label="'+esc(label)+' ছবি '+(i+1)+'"><img loading="lazy" src="'+x.data+'" alt="'+esc(label)+' ছবি '+(i+1)+'"></button>').join('')+'</div></div>'}
