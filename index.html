@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102d63"><meta name="description" content="BWL-02 Audit Report - Garments Quality & Audit Management">
+<link rel="manifest" href="manifest.webmanifest">
+<title>BWL-02 Audit Report</title>
+<style>
+:root{--navy:#102d63;--blue:#1769c2;--yellow:#f4c400;--green:#168b38;--bg:#f3f6fb;--ink:#14213d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:var(--ink)}
+header{background:linear-gradient(130deg,#102d63,#1769c2);color:white;padding:18px 16px 22px;border-bottom:5px solid var(--yellow)}
+.brand{display:flex;align-items:center;gap:12px;max-width:900px;margin:auto}.logo{width:62px;height:62px;flex:none}.brand h1{font-size:22px;line-height:1.15;margin:0}.brand p{font-size:11px;letter-spacing:.5px;margin:5px 0 0;color:#e5efff}
+main{max-width:900px;margin:18px auto;padding:0 12px 40px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:14px}.tab{border:0;border-radius:12px;padding:11px 15px;background:white;color:var(--navy);font-weight:700;white-space:nowrap}.tab.active{background:var(--navy);color:white}
+.panel{background:white;border-radius:16px;padding:16px;box-shadow:0 3px 16px #17335d12;margin-bottom:14px}.panel h2{font-size:18px;margin:0 0 14px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:700}input,select,textarea{width:100%;border:1px solid #d6deeb;border-radius:10px;padding:11px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:90px;resize:vertical}
+.upload{border:2px dashed #aabbd4;border-radius:12px;padding:15px;text-align:center;background:#f8fbff}.upload input{border:0;padding:8px}
+.preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.preview img{width:88px;height:88px;object-fit:cover;border-radius:9px;border:1px solid #d7deea}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--navy);color:white;font-weight:700;font-size:14px}.btn.alt{background:#e9eff8;color:var(--navy)}.btn.green{background:var(--green)}.btn.red{background:#b42318}
+.muted{font-size:12px;color:#65738a}.record{border:1px solid #e0e7f0;border-radius:12px;padding:12px;margin:10px 0}.record h3{margin:0 0 5px;font-size:16px}.record .meta{font-size:12px;color:#64748b}.record img{width:76px;height:76px;object-fit:cover;border-radius:8px;margin:8px 6px 0 0}.hidden{display:none!important}.empty{text-align:center;color:#718096;padding:28px 10px}
+footer{text-align:center;color:#718096;font-size:11px;padding:14px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.brand h1{font-size:19px}}
+@media print{body{background:white}header,.tabs,.no-print,footer{display:none!important}main{margin:0;padding:0;max-width:none}.panel{box-shadow:none;border:0;padding:0}.record{break-inside:avoid}.record img{width:120px;height:120px}}
+</style></head>
+<body>
+<header><div class="brand">
+<svg class="logo" viewBox="0 0 100 100" role="img" aria-label="BWL-02 Audit Report logo"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#f4c400" stroke-width="4"/><rect x="24" y="15" width="52" height="62" rx="7" fill="#eaf3ff" stroke="#102d63" stroke-width="4"/><path d="M34 34l6 6 12-14M34 51l6 6 12-14" fill="none" stroke="#168b38" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 34h10M58 52h10" stroke="#102d63" stroke-width="4" stroke-linecap="round"/><path d="M16 70h68v17H16z" fill="#102d63"/><text x="50" y="82" font-size="12" font-weight="900" fill="#fff" text-anchor="middle">BWL-02</text></svg>
+<div><h1>BWL-02 Audit Report</h1><p>GARMENTS QUALITY &amp; AUDIT MANAGEMENT</p></div></div></header>
+<main>
+<div class="tabs no-print"><button class="tab active" data-tab="new">নতুন রিপোর্ট</button><button class="tab" data-tab="history">রিপোর্ট হিস্ট্রি</button></div>
+<section id="new">
+<div class="panel"><h2>অডিটের তথ্য</h2><form id="auditForm">
+<div class="grid">
+<div class="field"><label for="date">তারিখ</label><input id="date" type="date" required></div>
+<div class="field"><label for="shift">Shift</label><select id="shift"><option>Day Shift</option><option>Night Shift</option></select></div>
+<div class="field"><label for="line">Line Number</label><input id="line" placeholder="যেমন: 03"></div>
+<div class="field"><label for="machine">Machine Number</label><input id="machine" placeholder="যেমন: 44"></div>
+<div class="field"><label for="batch">Batch Card / Batch No.</label><input id="batch" placeholder="Batch number"></div>
+<div class="field"><label for="auditor">Auditor Name</label><input id="auditor" placeholder="নাম লিখুন"></div>
+<div class="field full"><label for="finding">Finding Description</label><textarea id="finding" placeholder="সমস্যার বিস্তারিত লিখুন..." required></textarea></div>
+<div class="field"><label for="responsible">Responsible Person</label><input id="responsible" placeholder="নাম / পদবি"></div>
+<div class="field"><label for="status">Status</label><select id="status"><option>Open</option><option>Pending</option><option>Closed</option></select></div>
+<div class="field full"><label>Batch Card-এর ছবি</label><div class="upload"><input id="batchPhotos" type="file" accept="image/*" capture="environment" multiple><div class="muted">ক্যামেরা বা গ্যালারি থেকে একাধিক ছবি দিন</div><div id="batchPreview" class="preview"></div></div></div>
+<div class="field full"><label>Finding-এর ছবি</label><div class="upload"><input id="findingPhotos" type="file" accept="image/*" capture="environment" multiple><div class="muted">Finding-এর প্রমাণ হিসেবে ছবি আপলোড করুন</div><div id="findingPreview" class="preview"></div></div></div>
+</div><div class="actions no-print"><button class="btn green" type="submit">রিপোর্ট সংরক্ষণ</button><button class="btn alt" type="reset">ফর্ম পরিষ্কার</button></div></form></div></section>
+<section id="history" class="hidden"><div class="panel"><h2>সংরক্ষিত অডিট রিপোর্ট</h2><input class="no-print" id="search" placeholder="Line, Machine বা Finding দিয়ে খুঁজুন"><div class="actions no-print"><button class="btn alt" id="export">ডেটা ব্যাকআপ</button><button class="btn red" id="clearAll">সব রিপোর্ট মুছুন</button></div><div id="records"></div></div></section>
+<footer>BWL-02 Audit Report • তথ্য এই ডিভাইসের ব্রাউজারে সংরক্ষিত হয়</footer>
+</main>
+<script>
+const DB='bwl02-audit-db', STORE='reports'; let db;
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});req.onsuccess=()=>{db=req.result;resolve()};req.onerror=()=>reject(req.error)})}
+function all(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.id-a.id));r.onerror=()=>reject(r.error)})}
+function save(item){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).add(item);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function del(id){return new Promise(resolve=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(Number(id));r.onsuccess=resolve})}
+function readFiles(files){return Promise.all([...files].map(f=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({name:f.name,data:r.result});r.onerror=reject;r.readAsDataURL(f)})))}
+function preview(input,target){$(input).addEventListener('change',async e=>{const files=await readFiles(e.target.files);$(target).innerHTML=files.map(f=>'<img alt="ছবির preview" src="'+f.data+'">').join('')})}
+preview('batchPhotos','batchPreview');preview('findingPhotos','findingPreview');
+$('date').value=new Date().toISOString().slice(0,10);
+$('auditForm').addEventListener('submit',async e=>{e.preventDefault();try{const item={date:$('date').value,shift:$('shift').value,line:$('line').value,machine:$('machine').value,batch:$('batch').value,auditor:$('auditor').value,finding:$('finding').value,responsible:$('responsible').value,status:$('status').value,batchPhotos:await readFiles($('batchPhotos').files),findingPhotos:await readFiles($('findingPhotos').files),createdAt:new Date().toISOString()};await save(item);alert('রিপোর্ট সংরক্ষণ হয়েছে');e.target.reset();$('date').value=new Date().toISOString().slice(0,10);$('batchPreview').innerHTML='';$('findingPreview').innerHTML=''}catch(err){alert('সংরক্ষণ করা যায়নি: '+err.message)}});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('new').classList.toggle('hidden',b.dataset.tab!=='new');$('history').classList.toggle('hidden',b.dataset.tab!=='history');if(b.dataset.tab==='history')render()});
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function images(arr){return (arr||[]).map(x=>'<img src="'+x.data+'" alt="Audit photo">').join('')}
+async function render(){const q=$('search').value.toLowerCase();const items=(await all()).filter(x=>[x.line,x.machine,x.finding,x.batch].join(' ').toLowerCase().includes(q));$('records').innerHTML=items.length?items.map(x=>'<article class="record" id="r'+x.id+'"><h3>Line '+esc(x.line||'-')+' • Machine '+esc(x.machine||'-')+'</h3><div class="meta">'+esc(x.date)+' | '+esc(x.shift)+' | Batch: '+esc(x.batch||'-')+' | Status: '+esc(x.status)+'</div><p>'+esc(x.finding)+'</p><div class="muted">Auditor: '+esc(x.auditor||'-')+' | Responsible: '+esc(x.responsible||'-')+'</div><div>'+images(x.batchPhotos)+images(x.findingPhotos)+'</div><div class="actions no-print"><button class="btn" onclick="printOne('+x.id+')">PDF / Print</button><button class="btn alt" onclick="shareOne('+x.id+')">Share</button><button class="btn red" onclick="deleteOne('+x.id+')">Delete</button></div></article>').join(''):'<div class="empty">এখনো কোনো রিপোর্ট সংরক্ষণ করা হয়নি</div>'}
+$('search').addEventListener('input',render);
+window.printOne=async id=>{const x=(await all()).find(a=>a.id===id);if(!x)return;const w=window.open('','_blank');if(!w){alert('Print করার জন্য browser popup অনুমতি দিন');return}w.document.write('<html><head><title>BWL-02 Audit Report</title><style>body{font:14px Arial;padding:24px;color:#14213d}h1{color:#102d63}img{width:180px;height:180px;object-fit:contain;margin:8px;border:1px solid #ddd}p{white-space:pre-wrap}.meta{color:#555}</style></head><body><h1>BWL-02 Audit Report</h1><h2>Line '+esc(x.line)+' • Machine '+esc(x.machine)+'</h2><div class="meta">'+esc(x.date)+' | '+esc(x.shift)+' | Batch: '+esc(x.batch)+'</div><p><b>Finding:</b><br>'+esc(x.finding)+'</p><p>Auditor: '+esc(x.auditor)+' | Responsible: '+esc(x.responsible)+' | Status: '+esc(x.status)+'</p><h3>Batch Card Photos</h3>'+images(x.batchPhotos)+'<h3>Finding Photos</h3>'+images(x.findingPhotos)+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),500)};
+window.shareOne=async id=>{const x=(await all()).find(a=>a.id===id);if(!x)return;const text='BWL-02 Audit Report\nDate: '+x.date+'\nLine: '+x.line+'\nMachine: '+x.machine+'\nBatch: '+x.batch+'\nFinding: '+x.finding+'\nStatus: '+x.status; if(navigator.share){try{await navigator.share({title:'BWL-02 Audit Report',text})}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert('রিপোর্টের তথ্য কপি হয়েছে')}}; 
+window.deleteOne=async id=>{if(confirm('এই রিপোর্টটি মুছবেন?')){await del(id);render()}};
+$('export').onclick=async()=>{const blob=new Blob([JSON.stringify(await all(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='BWL-02-Audit-Backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('clearAll').onclick=async()=>{if(confirm('সব রিপোর্ট স্থায়ীভাবে মুছে ফেলবেন?')){const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=render}};
+openDB().then(()=>console.log('BWL-02 ready')).catch(e=>alert('Database error: '+e.message));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
