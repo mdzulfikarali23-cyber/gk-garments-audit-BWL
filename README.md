@@ -1,18 +1,24 @@
 # BWL-02 Audit Report
 
-Garments Quality & Audit Management progressive web app.
+Garments Quality & Audit Management app for BWL-02.
 
-## Features
-- Batch Card and Finding photo upload (camera/gallery)
-- Audit details: date, shift, line, machine, batch, auditor, finding, responsible person and status
-- Local browser storage using IndexedDB
-- Audit history and search
-- Print / Save as PDF
-- Share report text using the device share sheet
-- Installable PWA and offline app shell
+## Current app features
+- Bilingual audit form (Bangla/English labels)
+- Line 1: Machines 01–18; Line 2: 19–36; Line 3: 37–54
+- Machine brand mapping, including Machine 53 = Yilmak
+- Batch Card and Finding photo capture/upload
+- Colourful summary dashboard, history, search, PDF/Print and share
+- Supabase login, shared cloud reports, private photo storage and realtime report updates (requires project setup)
 
-## Run
-Open the repository with GitHub Pages enabled, or serve the files from any static web host. On Android Chrome use **Add to Home screen**.
+## Online setup required
+Read [ONLINE-SETUP.md](ONLINE-SETUP.md), run [supabase-setup.sql](supabase-setup.sql) in the Supabase SQL Editor, then add your Supabase Project URL and anon/public key to [supabase-config.js](supabase-config.js).
 
-## Important storage note
-This first version stores photos and reports in the browser on the device where they were entered. It does not yet synchronize across users/devices or create public share links. Export the JSON backup regularly. A secure shared online database and user login can be added as the next phase.
+**Do not use the Supabase service_role key in the app.** Row-level security is enabled by the setup SQL.
+
+## Roles
+- New accounts are Auditor by default.
+- Promote the first administrator using the SQL statement at the end of supabase-setup.sql.
+- Signed-in users can view all reports; auditors can create/update their own; admins can update/delete all reports.
+
+## Build
+GitHub Actions builds the Android debug APK. The app requires an internet connection for cloud login and shared data.
