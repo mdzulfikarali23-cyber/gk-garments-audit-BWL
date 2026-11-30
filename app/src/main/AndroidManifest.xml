@@ -14,7 +14,7 @@
                 android:resource="@xml/file_paths" />
         </provider>
         <activity
-            android:name="com.gk.audit.MainActivity"
+            android:name="com.gk.bwl02audit.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
