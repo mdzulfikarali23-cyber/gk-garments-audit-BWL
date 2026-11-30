@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
     Spinner role=new Spinner(this);role.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Admin","Auditor"}));add(label(t("ব্যবহারকারীর ধরন","User role"),14,true));add(role);
     add(button(t("অ্যাপে প্রবেশ করুন","CONTINUE")).alsoClick(v->{english=lang.getSelectedItemPosition()==1;admin=role.getSelectedItemPosition()==0;showForm();}));
   }
-  interface Click{void run(View v);} Button alsoClick(Click c){Button b=button("Continue");b.setOnClickListener(c::run);return b;}
+  interface Click{void run(View v);} Button actionButton(String title,Click c){Button b=button(title);b.setOnClickListener(c::run);return b;}
   void showForm(){base(t("নতুন অডিট রিপোর্ট","NEW AUDIT REPORT"));
     count=label("",14,true);add(count);refresh();
     line=input(t("Line Number","Line Number"));add(line);
@@ -50,12 +50,12 @@ public class MainActivity extends Activity {
     auditor=input(t("Auditor Name","Auditor Name"));add(auditor);
     responsible=input(t("Responsible Person","Responsible Person"));add(responsible);
     finding=input(t("Finding-এর বিস্তারিত লিখুন","Enter finding details"));finding.setMinLines(4);add(finding);
-    add(button(t("ব্যাচকার্ডের ছবি যোগ করুন","ADD BATCH CARD PHOTOS")).alsoClick(v->pick(PICK_BATCH)));
-    add(button(t("ফাইন্ডিংয়ের ছবি যোগ করুন","ADD FINDING PHOTOS")).alsoClick(v->pick(PICK_FINDING)));
+    add(actionButton(t("ব্যাচকার্ডের ছবি যোগ করুন","ADD BATCH CARD PHOTOS"),v->pick(PICK_BATCH)));
+    add(actionButton(t("ফাইন্ডিংয়ের ছবি যোগ করুন","ADD FINDING PHOTOS"),v->pick(PICK_FINDING)));
     add(label(t("Batch Card ছবি: ","Batch Card photos: ")+batchPhotos.size()+"   |   "+t("Finding ছবি: ","Finding photos: ")+findingPhotos.size(),13,false));
-    add(button(t("রিপোর্ট সংরক্ষণ","SAVE REPORT")).alsoClick(v->save()));
-    add(button(t("রিপোর্ট হিস্ট্রি দেখুন","VIEW REPORT HISTORY")).alsoClick(v->showHistory()));
-    add(button(t("PDF তৈরি / প্রিন্ট / শেয়ার","CREATE PDF / PRINT / SHARE")).alsoClick(v->choosePdf()));
+    add(actionButton(t("রিপোর্ট সংরক্ষণ","SAVE REPORT"),v->save()));
+    add(actionButton(t("রিপোর্ট হিস্ট্রি দেখুন","VIEW REPORT HISTORY"),v->showHistory()));
+    add(actionButton(t("PDF তৈরি / প্রিন্ট / শেয়ার","CREATE PDF / PRINT / SHARE"),v->choosePdf()));
     if(!admin)add(label(t("Auditor: রিপোর্ট তৈরি ও সংরক্ষণ করতে পারবেন।","Auditor: can create and save reports."),12,false));
   }
   void pick(int code){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("image/*");i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,code);}
@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
     }catch(Exception e){Toast.makeText(this,"Save error: "+e.getMessage(),Toast.LENGTH_LONG).show();}}
   JSONArray uris(ArrayList<Uri> a){JSONArray j=new JSONArray();for(Uri u:a)j.put(u.toString());return j;}
   void showHistory(){base(t("রিপোর্ট হিস্ট্রি","REPORT HISTORY"));for(int i=records.length()-1;i>=0;i--){JSONObject o=records.optJSONObject(i);if(o==null)continue;add(label(o.optString("date")+"\nLine "+o.optString("line")+" | Machine "+o.optString("machine")+"\nBatch: "+o.optString("batch")+"\nFinding: "+o.optString("finding"),14,false));}
-    add(button(t("ফিরে যান","BACK")).alsoClick(v->showForm()));}
+    add(actionButton(t("ফিরে যান","BACK"),v->showForm()));}
   void choosePdf(){if(records.length()==0){Toast.makeText(this,t("আগে রিপোর্ট সংরক্ষণ করুন","Save a report first"),Toast.LENGTH_SHORT).show();return;}String[] opts={t("সর্বশেষ রিপোর্ট","Latest report"),t("সব রিপোর্ট","All reports")};new AlertDialog.Builder(this).setTitle(t("PDF নির্বাচন","Choose PDF")).setItems(opts,(a,w)->makePdf(w==1)).show();}
   void makePdf(boolean all){PdfDocument pdf=new PdfDocument();int start=all?0:records.length()-1;int end=records.length()-1;int pageNo=0;
     for(int i=start;i<=end;i++){JSONObject o=records.optJSONObject(i);if(o==null)continue;PdfDocument.PageInfo pi=new PdfDocument.PageInfo.Builder(595,842,++pageNo).create();PdfDocument.Page p=pdf.startPage(pi);Canvas c=p.getCanvas();Paint paint=new Paint(3);paint.setColor(0xff102d63);paint.setTextSize(23);paint.setTypeface(Typeface.create(Typeface.DEFAULT,Typeface.BOLD));c.drawText("BWL-02 Audit Report",40,55,paint);paint.setColor(0xff222222);paint.setTextSize(13);paint.setTypeface(Typeface.DEFAULT);
