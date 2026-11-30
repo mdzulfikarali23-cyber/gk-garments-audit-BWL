@@ -32,8 +32,8 @@ footer{text-align:center;color:#718096;font-size:11px;padding:14px}
 <div class="grid">
 <div class="field"><label for="date">তারিখ</label><input id="date" type="date" required></div>
 <div class="field"><label for="shift">Shift</label><select id="shift"><option>Day Shift</option><option>Night Shift</option></select></div>
-<div class="field"><label for="line">Line Number</label><input id="line" placeholder="যেমন: 03"></div>
-<div class="field"><label for="machine">Machine Number</label><input id="machine" placeholder="যেমন: 44"></div>
+<div class="field"><label for="line">Line Number</label><select id="line" required><option value="">লাইন নির্বাচন করুন</option><option value="1">Line 1 (Machine 01–18)</option><option value="2">Line 2 (Machine 19–36)</option><option value="3">Line 3 (Machine 37–54)</option></select></div>
+<div class="field"><label for="machine">Machine Number / Brand</label><select id="machine" required disabled><option value="">আগে Line নির্বাচন করুন</option></select></div>
 <div class="field"><label for="batch">Batch Card / Batch No.</label><input id="batch" placeholder="Batch number"></div>
 <div class="field"><label for="auditor">Auditor Name</label><input id="auditor" placeholder="নাম লিখুন"></div>
 <div class="field full"><label for="finding">Finding Description</label><textarea id="finding" placeholder="সমস্যার বিস্তারিত লিখুন..." required></textarea></div>
@@ -55,15 +55,40 @@ function del(id){return new Promise(resolve=>{const r=db.transaction(STORE,'read
 function readFiles(files){return Promise.all([...files].map(f=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({name:f.name,data:r.result});r.onerror=reject;r.readAsDataURL(f)})))}
 function preview(input,target){$(input).addEventListener('change',async e=>{const files=await readFiles(e.target.files);$(target).innerHTML=files.map(f=>'<img alt="ছবির preview" src="'+f.data+'">').join('')})}
 preview('batchPhotos','batchPreview');preview('findingPhotos','findingPreview');
+const machineBrands={
+  Belly:[1,2,17,18,19,20,35,36,37,38,54],
+  Yilmak:[3,4,15,16,21,22,33,34,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53],
+  Danish:[5,8,11,27,29,30,31,32],
+  Ramson:[6,7,12,13,24,25],
+  Yongzhao:[9,10,14,23,26,28]
+};
+const machineBrandByNumber={};
+Object.entries(machineBrands).forEach(([brand,numbers])=>numbers.forEach(number=>machineBrandByNumber[number]=brand));
+$('line').addEventListener('change',()=>{
+  const line=Number($('line').value);
+  const start=line===1?1:line===2?19:line===3?37:0;
+  const end=start?start+17:0;
+  const machineSelect=$('machine');
+  machineSelect.innerHTML='<option value="">মেশিন নির্বাচন করুন</option>';
+  if(!start){machineSelect.disabled=true;return;}
+  for(let n=start;n<=end;n++){
+    const brand=machineBrandByNumber[n]||'Unknown';
+    const option=document.createElement('option');
+    option.value=String(n);
+    option.textContent='Machine '+String(n).padStart(2,'0')+' — '+brand+' Machine';
+    machineSelect.appendChild(option);
+  }
+  machineSelect.disabled=false;
+});
 $('date').value=new Date().toISOString().slice(0,10);
-$('auditForm').addEventListener('submit',async e=>{e.preventDefault();try{const item={date:$('date').value,shift:$('shift').value,line:$('line').value,machine:$('machine').value,batch:$('batch').value,auditor:$('auditor').value,finding:$('finding').value,responsible:$('responsible').value,status:$('status').value,batchPhotos:await readFiles($('batchPhotos').files),findingPhotos:await readFiles($('findingPhotos').files),createdAt:new Date().toISOString()};await save(item);alert('রিপোর্ট সংরক্ষণ হয়েছে');e.target.reset();$('date').value=new Date().toISOString().slice(0,10);$('batchPreview').innerHTML='';$('findingPreview').innerHTML=''}catch(err){alert('সংরক্ষণ করা যায়নি: '+err.message)}});
+$('auditForm').addEventListener('submit',async e=>{e.preventDefault();try{const item={date:$('date').value,shift:$('shift').value,line:$('line').value,machine:$('machine').value,machineBrand:machineBrandByNumber[Number($('machine').value)]||'',batch:$('batch').value,auditor:$('auditor').value,finding:$('finding').value,responsible:$('responsible').value,status:$('status').value,batchPhotos:await readFiles($('batchPhotos').files),findingPhotos:await readFiles($('findingPhotos').files),createdAt:new Date().toISOString()};await save(item);alert('রিপোর্ট সংরক্ষণ হয়েছে');e.target.reset();$('date').value=new Date().toISOString().slice(0,10);$('batchPreview').innerHTML='';$('findingPreview').innerHTML=''}catch(err){alert('সংরক্ষণ করা যায়নি: '+err.message)}});
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('new').classList.toggle('hidden',b.dataset.tab!=='new');$('history').classList.toggle('hidden',b.dataset.tab!=='history');if(b.dataset.tab==='history')render()});
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function images(arr){return (arr||[]).map(x=>'<img src="'+x.data+'" alt="Audit photo">').join('')}
 async function render(){const q=$('search').value.toLowerCase();const items=(await all()).filter(x=>[x.line,x.machine,x.finding,x.batch].join(' ').toLowerCase().includes(q));$('records').innerHTML=items.length?items.map(x=>'<article class="record" id="r'+x.id+'"><h3>Line '+esc(x.line||'-')+' • Machine '+esc(x.machine||'-')+'</h3><div class="meta">'+esc(x.date)+' | '+esc(x.shift)+' | Batch: '+esc(x.batch||'-')+' | Status: '+esc(x.status)+'</div><p>'+esc(x.finding)+'</p><div class="muted">Auditor: '+esc(x.auditor||'-')+' | Responsible: '+esc(x.responsible||'-')+'</div><div>'+images(x.batchPhotos)+images(x.findingPhotos)+'</div><div class="actions no-print"><button class="btn" onclick="printOne('+x.id+')">PDF / Print</button><button class="btn alt" onclick="shareOne('+x.id+')">Share</button><button class="btn red" onclick="deleteOne('+x.id+')">Delete</button></div></article>').join(''):'<div class="empty">এখনো কোনো রিপোর্ট সংরক্ষণ করা হয়নি</div>'}
 $('search').addEventListener('input',render);
 window.printOne=async id=>{const x=(await all()).find(a=>a.id===id);if(!x)return;const w=window.open('','_blank');if(!w){alert('Print করার জন্য browser popup অনুমতি দিন');return}w.document.write('<html><head><title>BWL-02 Audit Report</title><style>body{font:14px Arial;padding:24px;color:#14213d}h1{color:#102d63}img{width:180px;height:180px;object-fit:contain;margin:8px;border:1px solid #ddd}p{white-space:pre-wrap}.meta{color:#555}</style></head><body><h1>BWL-02 Audit Report</h1><h2>Line '+esc(x.line)+' • Machine '+esc(x.machine)+'</h2><div class="meta">'+esc(x.date)+' | '+esc(x.shift)+' | Batch: '+esc(x.batch)+'</div><p><b>Finding:</b><br>'+esc(x.finding)+'</p><p>Auditor: '+esc(x.auditor)+' | Responsible: '+esc(x.responsible)+' | Status: '+esc(x.status)+'</p><h3>Batch Card Photos</h3>'+images(x.batchPhotos)+'<h3>Finding Photos</h3>'+images(x.findingPhotos)+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),500)};
-window.shareOne=async id=>{const x=(await all()).find(a=>a.id===id);if(!x)return;const text='BWL-02 Audit Report\nDate: '+x.date+'\nLine: '+x.line+'\nMachine: '+x.machine+'\nBatch: '+x.batch+'\nFinding: '+x.finding+'\nStatus: '+x.status; if(navigator.share){try{await navigator.share({title:'BWL-02 Audit Report',text})}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert('রিপোর্টের তথ্য কপি হয়েছে')}}; 
+window.shareOne=async id=>{const x=(await all()).find(a=>a.id===id);if(!x)return;const text='BWL-02 Audit Report\nDate: '+x.date+'\nLine: '+x.line+'\nMachine: '+x.machine+' — '+(x.machineBrand||'')+' Machine\nBatch: '+x.batch+'\nFinding: '+x.finding+'\nStatus: '+x.status; if(navigator.share){try{await navigator.share({title:'BWL-02 Audit Report',text})}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert('রিপোর্টের তথ্য কপি হয়েছে')}}; 
 window.deleteOne=async id=>{if(confirm('এই রিপোর্টটি মুছবেন?')){await del(id);render()}};
 $('export').onclick=async()=>{const blob=new Blob([JSON.stringify(await all(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='BWL-02-Audit-Backup.json';a.click();URL.revokeObjectURL(a.href)};
 $('clearAll').onclick=async()=>{if(confirm('সব রিপোর্ট স্থায়ীভাবে মুছে ফেলবেন?')){const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=render}};
