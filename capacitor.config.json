@@ -1,0 +1,8 @@
+{
+  "appId": "com.gkgarments.bwl02audit",
+  "appName": "BWL-02 Audit Report",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}
