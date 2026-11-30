@@ -39,11 +39,11 @@ public class MainActivity extends Activity {
   void showSetup(){base(t("সেটিংস","SETUP"));
     Spinner lang=new Spinner(this);lang.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"বাংলা","English"}));lang.setSelection(0);add(label(t("ভাষা / Language","Language / ভাষা"),14,true));add(lang);
     Spinner role=new Spinner(this);role.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Admin","Auditor"}));add(label(t("ব্যবহারকারীর ধরন","User role"),14,true));add(role);
-    add(button(t("অ্যাপে প্রবেশ করুন","CONTINUE")).alsoClick(v->{english=lang.getSelectedItemPosition()==1;admin=role.getSelectedItemPosition()==0;showForm();}));
+    add(actionButton(t("অ্যাপে প্রবেশ করুন","CONTINUE"),v->{english=lang.getSelectedItemPosition()==1;admin=role.getSelectedItemPosition()==0;showForm();}));
   }
   interface Click{void run(View v);} Button actionButton(String title,Click c){Button b=button(title);b.setOnClickListener(c::run);return b;}
   void showForm(){base(t("নতুন অডিট রিপোর্ট","NEW AUDIT REPORT"));
-    count=label("",14,true);add(count);refresh();
+    count=label("",14,true);add(count);count.setText(t("মোট সংরক্ষিত রিপোর্ট: ","Total saved reports: ")+records.length());
     line=input(t("Line Number","Line Number"));add(line);
     machine=input(t("Machine Number","Machine Number"));add(machine);
     batch=input(t("Batch Card / Batch Number","Batch Card / Batch Number"));add(batch);
