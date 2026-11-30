@@ -61,10 +61,11 @@ create policy "Authenticated users can view profiles"
 on public.profiles for select to authenticated using (true);
 
 drop policy if exists "Users can update own profile name" on public.profiles;
-create policy "Users can update own profile name"
+drop policy if exists "Admins can update profiles" on public.profiles;
+create policy "Admins can update profiles"
 on public.profiles for update to authenticated
-using (id = auth.uid() or public.is_admin())
-with check (id = auth.uid() or public.is_admin());
+using (public.is_admin())
+with check (public.is_admin());
 
 drop policy if exists "Authenticated users can view all audit reports" on public.audit_reports;
 create policy "Authenticated users can view all audit reports"
