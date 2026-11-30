@@ -36,7 +36,7 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html manifest.webmanifest sw.js logo.svg www/
+          cp index.html manifest.webmanifest sw.js logo.svg supabase-config.js www/
 
       - name: Generate Android project
         run: npx cap add android
