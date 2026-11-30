@@ -59,8 +59,8 @@ async function localPut(item){const db=await openLocalDB();return new Promise((r
 async function localGetAll(){const db=await openLocalDB();return new Promise((resolve,reject)=>{const req=db.transaction(DB_STORE,'readonly').objectStore(DB_STORE).getAll();req.onsuccess=()=>{db.close();resolve(req.result||[])};req.onerror=()=>{db.close();reject(req.error)}})}
 async function localDelete(id){const db=await openLocalDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).delete(id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function all(){
- const pending=await localGetAll().catch(()=>[]);
- if(!currentUser||!supa||!navigator.onLine)return pending.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+ const cached=await localGetAll().catch(()=>[]);const pending=cached.filter(x=>x.syncState==='pending');
+ if(!currentUser||!supa||!navigator.onLine)return cached.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
  try{
   const {data,error}=await supa.from('audit_reports').select('*').order('created_at',{ascending:false});
   if(error)throw error;
@@ -68,7 +68,7 @@ async function all(){
    const signed=async arr=>Promise.all((arr||[]).map(async p=>{const {data:d,error:e}=await supa.storage.from('audit-photos').createSignedUrl(p.path,3600);return {name:p.name||'Photo',path:p.path,data:e?'':d.signedUrl}}));
    return {id:r.id,date:r.audit_date,shift:r.shift,line:String(r.line_no),machine:String(r.machine_no),machineBrand:r.machine_brand,batch:r.batch_no,auditor:r.auditor_name,finding:r.finding,responsible:r.responsible_person,status:r.status,batchPhotos:await signed(r.batch_photos),findingPhotos:await signed(r.finding_photos),createdAt:r.created_at,createdBy:r.created_by,syncState:'synced'};
   }));
-  return [...pending,...remote].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+  for(const item of remote){const old=cached.find(x=>x.id===item.id);await localPut({...item,syncState:'synced',batchPhotos:item.batchPhotos?.length?item.batchPhotos:(old?.batchPhotos||[]),findingPhotos:item.findingPhotos?.length?item.findingPhotos:(old?.findingPhotos||[])}).catch(()=>{});}\n  const remoteIds=new Set(remote.map(x=>x.id));const offlineCache=cached.filter(x=>x.syncState==='synced'&&!remoteIds.has(x.id));\n  return [...pending,...remote,...offlineCache].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
  }catch(err){console.warn('Using offline report cache:',err);return pending.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))}
 }
 async function uploadPhotos(arr){
@@ -117,8 +117,10 @@ async function del(id){
 }
 function setAuthMessage(t){$('authMessage').textContent=t||''}
 async function loadProfile(){
- const {data,error}=await supa.from('profiles').select('*').eq('id',currentUser.id).single();
- if(error)throw error;currentProfile=data;
+ let data=null;
+ try{const result=await supa.from('profiles').select('*').eq('id',currentUser.id).single();if(result.error)throw result.error;data=result.data;localStorage.setItem('bwl02-profile-'+currentUser.id,JSON.stringify(data))}
+ catch(error){const cached=localStorage.getItem('bwl02-profile-'+currentUser.id);if(!cached)throw error;data=JSON.parse(cached)}
+ currentProfile=data;
  $('userLabel').textContent=(data.full_name||currentUser.email)+' • '+currentUser.email;
  $('roleLabel').textContent=data.role==='admin'?'ADMIN':'AUDITOR';$('clearAll').classList.toggle('hidden',data.role!=='admin');
  $('authGate').classList.add('hidden');$('appMain').classList.remove('hidden');
