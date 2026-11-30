@@ -20,12 +20,12 @@ main{max-width:900px;margin:18px auto;padding:0 12px 40px}.tabs{display:flex;gap
 footer{text-align:center;color:#718096;font-size:11px;padding:14px}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.brand h1{font-size:19px}}
 @media print{body{background:white}header,.tabs,.no-print,footer{display:none!important}main{margin:0;padding:0;max-width:none}.panel{box-shadow:none;border:0;padding:0}.record{break-inside:avoid}.record img{width:120px;height:120px}}
-</style></head>
+.auth-gate{position:fixed;inset:0;z-index:10000;background:#f3f6fb;display:flex;align-items:center;justify-content:center;padding:18px}.auth-card{width:min(100%,420px);background:white;border-radius:20px;padding:22px;box-shadow:0 12px 40px #102d6330}.auth-card h2{color:#102d63;margin:0 0 8px}.auth-card input{margin:7px 0}.auth-note{font-size:12px;color:#64748b;line-height:1.5}.auth-error{color:#b42318;font-size:13px;min-height:20px}.user-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#eaf3ff;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px}.role-pill{font-weight:800;color:#1769c2}.hidden{display:none!important}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script></head>
 <body>
 <header><div class="brand">
 <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="BWL-02 Audit Report logo"><circle cx="50" cy="50" r="47" fill="#fff" stroke="#f4c400" stroke-width="4"/><rect x="24" y="15" width="52" height="62" rx="7" fill="#eaf3ff" stroke="#102d63" stroke-width="4"/><path d="M34 34l6 6 12-14M34 51l6 6 12-14" fill="none" stroke="#168b38" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 34h10M58 52h10" stroke="#102d63" stroke-width="4" stroke-linecap="round"/><path d="M16 70h68v17H16z" fill="#102d63"/><text x="50" y="82" font-size="12" font-weight="900" fill="#fff" text-anchor="middle">BWL-02</text></svg>
 <div><h1>BWL-02 Audit Report</h1><p>GARMENTS QUALITY &amp; AUDIT MANAGEMENT</p></div></div></header>
-<main>
+<div id="authGate" class="auth-gate"><div class="auth-card"><h2>BWL-02 Audit Report</h2><p class="muted">অনলাইন রিপোর্টে প্রবেশ করতে Login করুন</p><form id="authForm"><input id="authEmail" type="email" placeholder="Email address" required autocomplete="username"><input id="authPassword" type="password" placeholder="Password" required autocomplete="current-password" minlength="6"><div class="actions"><button class="btn green" type="submit">Login</button><button class="btn alt" type="button" id="signUpBtn">নতুন Auditor Account</button></div></form><p id="authMessage" class="auth-error"></p><p class="auth-note">নতুন অ্যাকাউন্ট তৈরি হলে Admin Supabase Dashboard থেকে অনুমোদন ও Role নির্ধারণ করবেন।</p></div></div><main id="appMain" class="hidden"><div class="user-bar no-print"><span id="userLabel">Signed in</span><span class="role-pill" id="roleLabel"></span><button class="btn alt" id="signOutBtn">Logout</button></div>
 <div class="tabs no-print"><button class="tab active" data-tab="new">নতুন রিপোর্ট</button><button class="tab" data-tab="summary">রঙিন সামারি</button><button class="tab" data-tab="history">রিপোর্ট হিস্ট্রি</button></div>
 <section id="new">
 <div class="panel"><h2>অডিটের তথ্য</h2><form id="auditForm">
@@ -44,15 +44,65 @@ footer{text-align:center;color:#718096;font-size:11px;padding:14px}
 </div><div class="actions no-print"><button class="btn green" type="submit">রিপোর্ট সংরক্ষণ</button><button class="btn alt" type="reset">ফর্ম পরিষ্কার</button></div></form></div></section>
 <section id="summary" class="hidden"><div class="summary-hero"><h2>Audit Summary Dashboard</h2><p>মোট রিপোর্ট, স্ট্যাটাস ও লাইনভিত্তিক অডিটের হিসাব</p></div><div id="summaryCards" class="summary-grid"></div><div class="panel line-summary"><h3>লাইন অনুযায়ী রিপোর্ট</h3><div id="lineSummary"></div></div></section>
 <section id="history" class="hidden"><div class="panel"><h2>সংরক্ষিত অডিট রিপোর্ট</h2><input class="no-print" id="search" placeholder="Line, Machine বা Finding দিয়ে খুঁজুন"><div class="actions no-print"><button class="btn alt" id="export">ডেটা ব্যাকআপ</button><button class="btn red" id="clearAll">সব রিপোর্ট মুছুন</button></div><div id="records"></div></div></section>
-<div id="photoViewer" class="photo-viewer" role="dialog" aria-modal="true" aria-label="বড় ছবি"><button type="button" onclick="closePhoto()" aria-label="বন্ধ করুন">×</button><img id="photoViewerImage" alt="বড় করে দেখা ছবি"></div><footer>BWL-02 Audit Report • তথ্য এই ডিভাইসের ব্রাউজারে সংরক্ষিত হয়</footer>
+<div id="photoViewer" class="photo-viewer" role="dialog" aria-modal="true" aria-label="বড় ছবি"><button type="button" onclick="closePhoto()" aria-label="বন্ধ করুন">×</button><img id="photoViewerImage" alt="বড় করে দেখা ছবি"></div><footer>BWL-02 Audit Report • রিপোর্ট ও ছবি অনলাইন Database-এ সংরক্ষিত হয়</footer>
 </main>
 <script>
-const DB='bwl02-audit-db', STORE='reports'; let db;
 const $=id=>document.getElementById(id);
-function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});req.onsuccess=()=>{db=req.result;resolve()};req.onerror=()=>reject(req.error)})}
-function all(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.id-a.id));r.onerror=()=>reject(r.error)})}
-function save(item){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).add(item);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-function del(id){return new Promise(resolve=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(Number(id));r.onsuccess=resolve})}
+const cfg=window.BWL_SUPABASE_CONFIG||{};
+const supa=(window.supabase&&cfg.url&&cfg.anonKey&&!cfg.url.includes('YOUR_'))?window.supabase.createClient(cfg.url,cfg.anonKey):null;
+let currentUser=null,currentProfile=null,realtimeChannel=null;
+async function all(){
+ if(!currentUser||!supa)return [];
+ const {data,error}=await supa.from('audit_reports').select('*').order('created_at',{ascending:false});
+ if(error)throw error;
+ return await Promise.all((data||[]).map(async r=>{
+  const signed=async arr=>Promise.all((arr||[]).map(async p=>{const {data:d,error:e}=await supa.storage.from('audit-photos').createSignedUrl(p.path,3600);return {name:p.name||'Photo',path:p.path,data:e?'':d.signedUrl}}));
+  return {id:r.id,date:r.audit_date,shift:r.shift,line:String(r.line_no),machine:String(r.machine_no),machineBrand:r.machine_brand,batch:r.batch_no,auditor:r.auditor_name,finding:r.finding,responsible:r.responsible_person,status:r.status,batchPhotos:await signed(r.batch_photos),findingPhotos:await signed(r.finding_photos),createdAt:r.created_at,createdBy:r.created_by};
+ }));
+}
+async function uploadPhotos(arr){
+ const saved=[];
+ for(const p of (arr||[])){
+  const blob=await (await fetch(p.data)).blob();
+  const safe=(p.name||'photo.jpg').replace(/[^a-zA-Z0-9._-]/g,'_');
+  const path=currentUser.id+'/'+crypto.randomUUID()+'-'+safe;
+  const {error}=await supa.storage.from('audit-photos').upload(path,blob,{contentType:blob.type||'image/jpeg',upsert:false});
+  if(error)throw error;
+  saved.push({name:p.name||safe,path});
+ }
+ return saved;
+}
+async function save(item){
+ const batchPhotos=await uploadPhotos(item.batchPhotos);
+ let findingPhotos=[];
+ try{findingPhotos=await uploadPhotos(item.findingPhotos)}catch(err){if(batchPhotos.length)await supa.storage.from('audit-photos').remove(batchPhotos.map(x=>x.path));throw err}
+ const {data,error}=await supa.from('audit_reports').insert({created_by:currentUser.id,audit_date:item.date,shift:item.shift,line_no:Number(item.line),machine_no:Number(item.machine),machine_brand:item.machineBrand||'',batch_no:item.batch||'',auditor_name:item.auditor||'',finding:item.finding,responsible_person:item.responsible||'',status:item.status||'Open',batch_photos:batchPhotos,finding_photos:findingPhotos}).select().single();
+ if(error)throw error;return data;
+}
+async function del(id){
+ const {error}=await supa.from('audit_reports').delete().eq('id',id);
+ if(error)throw error;
+}
+function setAuthMessage(t){$('authMessage').textContent=t||''}
+async function loadProfile(){
+ const {data,error}=await supa.from('profiles').select('*').eq('id',currentUser.id).single();
+ if(error)throw error;currentProfile=data;
+ $('userLabel').textContent=(data.full_name||currentUser.email)+' • '+currentUser.email;
+ $('roleLabel').textContent=data.role==='admin'?'ADMIN':'AUDITOR';
+ $('authGate').classList.add('hidden');$('appMain').classList.remove('hidden');
+ await renderSummary();await render();
+ if(realtimeChannel)supa.removeChannel(realtimeChannel);
+ realtimeChannel=supa.channel('bwl02-live-reports').on('postgres_changes',{event:'*',schema:'public',table:'audit_reports'},()=>{renderSummary();render()}).subscribe();
+}
+async function initApp(){
+ if(!supa){setAuthMessage('Supabase URL ও anon key সেট করা হয়নি। supabase-config.js ফাইল কনফিগার করুন।');$('authForm').querySelector('button[type=submit]').disabled=true;return}
+ const {data:{session}}=await supa.auth.getSession();
+ if(session){currentUser=session.user;try{await loadProfile()}catch(e){setAuthMessage('Profile load হয়নি: '+e.message)}}
+ supa.auth.onAuthStateChange(async(_event,session)=>{currentUser=session?.user||null;if(!currentUser){currentProfile=null;$('appMain').classList.add('hidden');$('authGate').classList.remove('hidden');if(realtimeChannel)supa.removeChannel(realtimeChannel)}else{try{await loadProfile()}catch(e){setAuthMessage('Profile load হয়নি: '+e.message)}}});
+}
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();setAuthMessage('Login হচ্ছে...');const {error}=await supa.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});setAuthMessage(error?error.message:'Login সফল');});
+$('signUpBtn').addEventListener('click',async()=>{if(!supa){setAuthMessage('আগে Supabase কনফিগার করুন');return}setAuthMessage('Account তৈরি হচ্ছে...');const {data,error}=await supa.auth.signUp({email:$('authEmail').value.trim(),password:$('authPassword').value,options:{data:{full_name:$('authEmail').value.split('@')[0]}}});setAuthMessage(error?error.message:(data.session?'Account তৈরি হয়েছে':'Account তৈরি হয়েছে। Email confirmation সম্পন্ন করে Login করুন।'));});
+$('signOutBtn').addEventListener('click',async()=>{await supa.auth.signOut()});
 function readOneImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(reader.error||new Error('ছবি পড়া যায়নি'));reader.onload=()=>{const original=reader.result;const img=new Image();img.onload=()=>{try{const max=1600,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve({name:file.name,data:canvas.toDataURL('image/jpeg',0.82)})}catch(err){resolve({name:file.name,data:original})}};img.onerror=()=>resolve({name:file.name,data:original});img.src=original};reader.readAsDataURL(file)})}
 function readFiles(files){return Promise.all([...files].filter(f=>f.type.startsWith('image/')).map(readOneImage))}
 function preview(input,target){$(input).addEventListener('change',async e=>{const box=$(target);box.innerHTML='<span class="muted">ছবি প্রস্তুত হচ্ছে...</span>';try{const files=await readFiles(e.target.files);box.innerHTML=files.length?files.map((f,i)=>'<button type="button" onclick="viewPhoto('+JSON.stringify(f.data).replace(/</g,'\\u003c')+')" style="border:0;padding:0;background:transparent"><img alt="ছবি '+(i+1)+'" src="'+f.data+'"></button>').join(''):'<span class="muted">কোনো ছবি নির্বাচন করা হয়নি</span>'}catch(err){box.textContent='ছবি পড়া যায়নি। আবার চেষ্টা করুন।'}})}
@@ -93,9 +143,9 @@ async function render(){const q=$('search').value.toLowerCase();const items=(awa
 $('search').addEventListener('input',render);
 window.printOne=async id=>{const x=(await all()).find(a=>a.id===id);if(!x)return;const w=window.open('','_blank');if(!w){alert('Print করার জন্য browser popup অনুমতি দিন');return}w.document.write('<html><head><title>BWL-02 Audit Report</title><style>body{font:14px Arial;padding:24px;color:#14213d}h1{color:#102d63}img{width:180px;height:180px;object-fit:contain;margin:8px;border:1px solid #ddd}p{white-space:pre-wrap}.meta{color:#555}</style></head><body><h1>BWL-02 Audit Report</h1><h2>Line '+esc(x.line)+' • Machine '+esc(String(x.machine||'-').padStart(2,'0'))+' — '+esc(x.machineBrand||'')+' Machine</h2><div class="meta">'+esc(x.date)+' | '+esc(x.shift)+' | Batch: '+esc(x.batch)+'</div><p><b>Finding:</b><br>'+esc(x.finding)+'</p><p>Auditor: '+esc(x.auditor)+' | Responsible: '+esc(x.responsible)+' | Status: '+esc(x.status)+'</p><h3>Batch Card Photos</h3>'+images(x.batchPhotos,'Batch Card Photos')+'<h3>Finding Photos</h3>'+images(x.findingPhotos,'Finding Photos')+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),500)};
 window.shareOne=async id=>{const x=(await all()).find(a=>a.id===id);if(!x)return;const text='BWL-02 Audit Report\nDate: '+x.date+'\nLine: '+x.line+'\nMachine: '+x.machine+' — '+(x.machineBrand||'')+' Machine\nBatch: '+x.batch+'\nFinding: '+x.finding+'\nStatus: '+x.status; if(navigator.share){try{await navigator.share({title:'BWL-02 Audit Report',text})}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert('রিপোর্টের তথ্য কপি হয়েছে')}}; 
-window.deleteOne=async id=>{if(confirm('এই রিপোর্টটি মুছবেন?')){await del(id);render()}};
+window.deleteOne=async id=>{if(currentProfile?.role!=='admin'){alert('শুধু Admin রিপোর্ট মুছতে পারবেন');return}if(confirm('এই রিপোর্টটি মুছবেন?')){await del(id);render();renderSummary()}};
 $('export').onclick=async()=>{const blob=new Blob([JSON.stringify(await all(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='BWL-02-Audit-Backup.json';a.click();URL.revokeObjectURL(a.href)};
 $('clearAll').onclick=async()=>{if(confirm('সব রিপোর্ট স্থায়ীভাবে মুছে ফেলবেন?')){const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=()=>{render();renderSummary()}};
-openDB().then(()=>console.log('BWL-02 ready')).catch(e=>alert('Database error: '+e.message));
+initApp().catch(e=>setAuthMessage('Connection error: '+e.message));
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
