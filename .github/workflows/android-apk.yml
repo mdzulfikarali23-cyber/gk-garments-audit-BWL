@@ -48,12 +48,27 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew clean assembleDebug
 
-      - name: Upload APK
+      - name: Validate APK package, alignment and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          test -s "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
+          grep -q "package: name='com.gk.bwl02audit.newinstall'" /tmp/apk-badging.txt
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          mkdir -p release-apk
+          cp "$APK" release-apk/BWL-02-Audit-Report.apk
+          sha256sum release-apk/BWL-02-Audit-Report.apk > release-apk/SHA256SUMS.txt
+
+      - name: Upload validated APK
         uses: actions/upload-artifact@v4
         with:
-          name: BWL-02-Audit-Report-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: BWL-02-Audit-Report-validated-apk
+          path: release-apk/*
           if-no-files-found: error
           retention-days: 14
