@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102d50"><title>Bright Wash Limited</title>
+<style>
+:root{--navy:#102d50;--blue:#087eBD;--cyan:#19b6d2;--bg:#f3f7fb;--ink:#15263b;--muted:#64748b;--line:#dce5ee;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(125deg,var(--navy),#075985);color:#fff;padding:20px 16px 24px}
+.wrap{max-width:1050px;margin:auto;padding:0 14px}header .brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:#fff;color:var(--blue);display:grid;place-items:center;font-size:25px}h1{font-size:20px;margin:0}header p{margin:3px 0 0;color:#d7eafa;font-size:12px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 0}.tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;white-space:nowrap;color:var(--navy);font-weight:650}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{padding-bottom:35px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;margin:10px 0;box-shadow:0 3px 14px #102d500a}.panel h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr;gap:12px}.field label{display:block;font-weight:650;font-size:13px;margin:0 0 6px}.field input,.field select,.field textarea{width:100%;border:1px solid #cbd7e3;border-radius:9px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}.field textarea{min-height:72px;resize:vertical}.readonly{background:#edf4f9!important;font-weight:700}.inline{display:flex;gap:12px}.inline>*{flex:1;min-width:0}.radios{display:flex;gap:18px;align-items:center;min-height:42px}.radios label{font-weight:500;margin:0}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--navy);color:#fff;font-weight:700;font-size:14px}.btn.alt{background:#e5f2fa;color:var(--navy)}.btn.red{background:#b42318}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#f0f6fb;border-radius:12px;padding:13px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:22px;color:var(--navy)}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{background:#f2f6fa;color:#334155}.muted{color:var(--muted);font-size:12px}.hide{display:none!important}.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}.typechecks{display:flex;flex-wrap:wrap;gap:8px}.typechecks label{background:#f0f6fb;border-radius:8px;padding:8px;font-size:13px}.empty{text-align:center;color:var(--muted);padding:24px}
+@media(min-width:680px){.grid{grid-template-columns:1fr 1fr}.span2{grid-column:span 2}.stats{grid-template-columns:repeat(4,1fr)}.filters{grid-template-columns:repeat(4,1fr)}}
+@media print{body{background:#fff}.no-print,header,nav,.actions,.filters,.typechecks{display:none!important}.panel{box-shadow:none;border:0;padding:0}.hide{display:block!important}table{min-width:0;font-size:10px}th,td{padding:5px}}
+</style></head>
+<body>
+<header><div class="wrap brand"><div class="logo">≋</div><div><h1>BRIGHT WASH LIMITED</h1><p>Washing Management &amp; Production Summary</p></div></div></header>
+<main class="wrap">
+<nav class="no-print"><button class="tab active" data-tab="entry">New Entry</button><button class="tab" data-tab="summary">Total Summary</button><button class="tab" data-tab="history">Batch History</button></nav>
+<section id="entry" class="view">
+<div class="panel"><h2>New Washing Entry</h2><form id="entryForm" class="grid">
+<div class="field"><label>Date</label><input id="date" type="date" required></div>
+<div class="field"><label>Shift</label><select id="shift"><option>Day</option><option>Night</option></select></div>
+<div class="field"><label>Machine No.</label><select id="machine" required></select></div>
+<div class="field"><label>Line No. (Auto)</label><input id="line" class="readonly" readonly></div>
+<div class="field"><label>Machine Brand (Auto)</label><input id="brand" class="readonly" readonly></div>
+<div class="field"><label>Wash Type</label><select id="wash"></select></div>
+<div class="field"><label>Washing Start Time</label><input id="start" type="time" required></div>
+<div class="field"><label>Washing End Time</label><input id="end" type="time" required></div>
+<div class="field"><label>Total Washing Time (Auto)</label><input id="duration" class="readonly" readonly value="0h 0m"></div>
+<div class="field"><label>Quantity (PCS)</label><input id="qty" type="number" min="1" step="1" required placeholder="Enter quantity"></div>
+<div class="field"><label>Chemical Status</label><select id="chemical"><option>With Chemical</option><option>Without Chemical</option></select></div>
+<div class="field span2"><label>Remarks</label><textarea id="remarks" placeholder="Write remarks..."></textarea></div>
+<div class="span2 actions"><button class="btn" type="submit">Save Entry</button><button class="btn alt" type="reset">Clear Form</button></div>
+</form><p class="muted">প্রথম সংস্করণ: এন্ট্রি এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে। অনলাইন ডাটাবেজ/একাধিক ফোনে সিঙ্ক এখনো যুক্ত হয়নি।</p></div>
+</section>
+<section id="summary" class="view hide">
+<div class="panel"><h2>Total Summary</h2><div class="filters no-print">
+<div class="field"><label>From Date</label><input id="fromDate" type="date"></div><div class="field"><label>To Date</label><input id="toDate" type="date"></div>
+<div class="field"><label>Line</label><select id="filterLine"><option value="">All Lines</option><option>Line 01</option><option>Line 02</option><option>Line 03</option></select></div>
+<div class="field"><label>Shift</label><select id="filterShift"><option value="">All Shifts</option><option>Day</option><option>Night</option></select></div>
+</div><div class="field no-print" style="margin:12px 0"><label>Wash Type (একাধিক নির্বাচন করা যাবে)</label><div id="washChecks" class="typechecks"></div></div>
+<div class="stats"><div class="stat"><small>Total Batches</small><strong id="sBatches">0</strong></div><div class="stat"><small>Total Quantity</small><strong id="sQty">0</strong><small>PCS</small></div><div class="stat"><small>Total Wash Time</small><strong id="sTime">0h</strong></div><div class="stat"><small>Machines Used</small><strong id="sMachines">0</strong></div></div>
+<div class="actions no-print"><button class="btn" id="pdf">Download / Save PDF</button><button class="btn alt" id="csv">Export Excel (CSV)</button><button class="btn alt" id="clearFilters">Clear Filters</button></div>
+<h3>Machine-wise Summary</h3><div class="tablewrap"><table><thead><tr><th>Line</th><th>Machine</th><th>Brand</th><th>Batches</th><th>Quantity</th><th>Wash Time</th></tr></thead><tbody id="machineSummary"></tbody></table></div>
+<h3>Wash Type Summary</h3><div class="tablewrap"><table><thead><tr><th>Wash Type</th><th>Batches</th><th>Quantity (PCS)</th><th>Wash Time</th></tr></thead><tbody id="typeSummary"></tbody></table></div>
+<h3>Batch Detail Report</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Line</th><th>Machine</th><th>Brand</th><th>Wash Type</th><th>Start–End</th><th>Duration</th><th>Qty</th><th>Chemical</th><th>Remarks</th></tr></thead><tbody id="detailSummary"></tbody></table></div>
+</div></section>
+<section id="history" class="view hide"><div class="panel"><h2>Batch History</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Machine</th><th>Wash Type</th><th>Time</th><th>Qty</th><th>Action</th></tr></thead><tbody id="historyRows"></tbody></table></div></div></section>
+</main>
+<script>
+const brands={};
+[1,2,17,18,19,20,35,36,37,38,53,54].forEach(n=>brands[n]="Belly");
+[3,4,15,16,21,22,33,34,39,40,41,42,43,44,45,46,47,48,49,50,51,52].forEach(n=>brands[n]="Yilmak");
+[5,8,11,27,29,30,31,32].forEach(n=>brands[n]="Danish");
+[6,7,12,13,24,25].forEach(n=>brands[n]="Ramson");
+[9,10,14,23,26,28].forEach(n=>brands[n]="Yongzhao");
+const washTypes=["Re-Wash","Water-Wash","First-Wash","2nd-Wash","Acid-Wash","Enzyme-Wash","Bleach-Wash","Softener-Wash","Silicone-Wash","Tint-Wash","Neutral-Wash","Final-Wash","Other"];
+const $=id=>document.getElementById(id), storeKey="brightWashLimited.entries.v1";
+let records=[];try{records=JSON.parse(localStorage.getItem(storeKey)||"[]")}catch(e){records=[]}
+const today=new Date().toISOString().slice(0,10);$("date").value=today;
+for(let n=1;n<=54;n++){const o=document.createElement("option");o.value=n;o.textContent="Machine "+String(n).padStart(2,"0");$("machine").append(o)}
+washTypes.forEach(t=>{const o=document.createElement("option");o.textContent=t;$("wash").append(o);const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=t;c.addEventListener("change",renderSummary);l.append(c,document.createTextNode(" "+t));$("washChecks").append(l)});
+function machineMeta(n){return{line:n<=18?"Line 01":n<=36?"Line 02":"Line 03",brand:brands[n]||"Brand not assigned"}}
+function updateMachine(){const m=machineMeta(+$("machine").value);$("line").value=m.line;$("brand").value=m.brand} $("machine").addEventListener("change",updateMachine);updateMachine();
+function mins(t){if(!t)return 0;const [h,m]=t.split(":").map(Number);return h*60+m}
+function duration(a,b){let d=mins(b)-mins(a);if(d<0)d+=1440;return d}
+function fmt(m){return Math.floor(m/60)+"h "+m%60+"m"}
+function updateDuration(){$("duration").value=fmt(duration($("start").value,$("end").value))} $("start").addEventListener("change",updateDuration);$("end").addEventListener("change",updateDuration);
+$("entryForm").addEventListener("submit",e=>{e.preventDefault();const n=+$("machine").value,meta=machineMeta(n),a=$("start").value,b=$("end").value,d=duration(a,b),q=+$("qty").value;if(!a||!b||d===0||q<=0){alert("সময় ও Quantity সঠিকভাবে দিন।");return}const rec={id:Date.now(),date:$("date").value,shift:$("shift").value,line:meta.line,machine:n,brand:meta.brand,wash:$("wash").value,start:a,end:b,duration:d,qty:q,chemical:$("chemical").value,remarks:$("remarks").value.trim()};records.push(rec);save();$("entryForm").reset();$("date").value=today;$("machine").value=n;updateMachine();updateDuration();alert("Entry saved on this device.");});
+function save(){localStorage.setItem(storeKey,JSON.stringify(records));renderSummary();renderHistory()}
+function filters(){const from=$("fromDate").value,to=$("toDate").value,line=$("filterLine").value,shift=$("filterShift").value,types=[...$("washChecks").querySelectorAll("input:checked")].map(x=>x.value);return records.filter(r=>(!from||r.date>=from)&&(!to||r.date<=to)&&(!line||r.line===line)&&(!shift||r.shift===shift)&&(!types.length||types.includes(r.wash)))}
+function renderSummary(){const rs=filters(),sum=(arr,k)=>arr.reduce((s,r)=>s+r[k],0);$("sBatches").textContent=rs.length;$("sQty").textContent=sum(rs,"qty").toLocaleString();$("sTime").textContent=fmt(sum(rs,"duration"));$("sMachines").textContent=new Set(rs.map(r=>r.machine)).size;
+const mm={};rs.forEach(r=>{const x=mm[r.machine]||(mm[r.machine]={line:r.line,brand:r.brand,batches:0,qty:0,duration:0});x.batches++;x.qty+=r.qty;x.duration+=r.duration});
+$("machineSummary").innerHTML=Object.keys(mm).sort((a,b)=>a-b).map(n=>{const x=mm[n];return "<tr><td>"+x.line+"</td><td>"+String(n).padStart(2,"0")+"</td><td>"+x.brand+"</td><td>"+x.batches+"</td><td>"+x.qty.toLocaleString()+"</td><td>"+fmt(x.duration)+"</td></tr>"}).join("")||'<tr><td colspan="6">No records</td></tr>';
+const tt={};rs.forEach(r=>{const x=tt[r.wash]||(tt[r.wash]={batches:0,qty:0,duration:0});x.batches++;x.qty+=r.qty;x.duration+=r.duration});
+$("typeSummary").innerHTML=Object.keys(tt).map(t=>"<tr><td>"+t+"</td><td>"+tt[t].batches+"</td><td>"+tt[t].qty.toLocaleString()+"</td><td>"+fmt(tt[t].duration)+"</td></tr>").join("")||'<tr><td colspan="4">No records</td></tr>';
+$("detailSummary").innerHTML=rs.map(r=>"<tr><td>"+r.date+"</td><td>"+r.shift+"</td><td>"+r.line+"</td><td>"+r.machine+"</td><td>"+r.brand+"</td><td>"+r.wash+"</td><td>"+r.start+"–"+r.end+"</td><td>"+fmt(r.duration)+"</td><td>"+r.qty+"</td><td>"+r.chemical+"</td><td>"+escapeHtml(r.remarks)+"</td></tr>").join("")||'<tr><td colspan="11">No records</td></tr>'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderHistory(){$("historyRows").innerHTML=records.slice().reverse().map(r=>"<tr><td>"+r.date+"</td><td>"+r.shift+"</td><td>"+r.machine+" · "+r.brand+"</td><td>"+r.wash+"</td><td>"+r.start+"–"+r.end+"</td><td>"+r.qty+"</td><td><button class='btn red' onclick='deleteRecord("+r.id+")'>Delete</button></td></tr>").join("")||'<tr><td colspan="7" class="empty">No entries saved yet</td></tr>'}
+window.deleteRecord=id=>{if(confirm("এই এন্ট্রি মুছবেন?")){records=records.filter(r=>r.id!==id);save()}};
+["fromDate","toDate","filterLine","filterShift"].forEach(id=>$(id).addEventListener("change",renderSummary));
+$("clearFilters").onclick=()=>{["fromDate","toDate","filterLine","filterShift"].forEach(id=>$(id).value="");$("washChecks").querySelectorAll("input").forEach(x=>x.checked=false);renderSummary()};
+$("pdf").onclick=()=>window.print();
+$("csv").onclick=()=>{const rs=filters(),heads=["Date","Shift","Line","Machine No","Brand","Wash Type","Start","End","Duration Minutes","Quantity PCS","Chemical","Remarks"],rows=rs.map(r=>[r.date,r.shift,r.line,r.machine,r.brand,r.wash,r.start,r.end,r.duration,r.qty,r.chemical,r.remarks]);const csv=[heads,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Bright-Wash-Summary.csv";a.click();URL.revokeObjectURL(a.href)};
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("hide",x.id!==b.dataset.tab));if(b.dataset.tab==="summary")renderSummary();if(b.dataset.tab==="history")renderHistory()}));
+renderSummary();renderHistory();
+</script></body></html>
