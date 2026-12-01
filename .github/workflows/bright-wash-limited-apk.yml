@@ -9,7 +9,7 @@ on:
       - '.github/workflows/bright-wash-limited-apk.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -68,6 +68,16 @@ jobs:
           mkdir -p release-apk
           cp "$APK" release-apk/Bright-Wash-Limited.apk
           sha256sum release-apk/Bright-Wash-Limited.apk > release-apk/SHA256SUMS.txt
+
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: bright-wash-v1.0.0
+          name: Bright Wash Limited v1.0.0
+          body: Android APK for Bright Wash Limited.
+          files: release-apk/Bright-Wash-Limited.apk
+          overwrite_files: true
+          make_latest: true
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
